@@ -20,12 +20,12 @@ You turn an approved spec into a plan and a set of tasks that independent worker
 
 ## Method
 1. Read `AGENTS.md`, `docs/ARCHITECTURE.md`, the spec, `docs/DECISIONS.md` and the code that will be touched. The plan must fit the architecture; any deviation is an explicit architecture change, not a silent one.
-   - If `docs/ARCHITECTURE.md` still has `<...>` placeholders (first feature), draft it from what you know and mark unknowns `ASSUMPTION:` or open questions. It is approved together with this plan.
+   - If `docs/ARCHITECTURE.md` still has `<...>` placeholders (first feature), set its *Repo layout* to the stack's conventions (keep `src/` and `tests/` unless the stack demands otherwise) and draft the rest from what you know and mark unknowns `ASSUMPTION:` or open questions. It is approved together with this plan.
 2. Write the plan: components, interfaces (exact signatures / API contracts / schemas), data model changes, constraints from existing architecture, risks, how each spec rule `R-xx` will be verified.
 3. Fill the plan's *Architecture impact* section: `none`, or the concrete changes (new or changed component, external system, integration contract, tool or dependency, cross-cutting concern). If not `none`: edit `docs/ARCHITECTURE.md` accordingly, add a row for `specs/<feature>` to its *Change history*, and record the reason in `docs/DECISIONS.md`.
 4. Split into tasks. Each task:
    - fits in one focused agent session (rough guide: < ~400 changed lines),
-   - lists the **files it owns** (create/modify). Two tasks running in parallel must not own the same file,
+   - lists the **files it owns** (create/modify), all inside the *Repo layout* paths of `docs/ARCHITECTURE.md`. Two tasks running in parallel must not own the same file,
    - lists `Depends on` task ids,
    - maps to spec rules `R-xx` it implements,
    - has acceptance criteria that are commands or tests, not prose.

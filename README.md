@@ -1,14 +1,14 @@
 # AI project template (spec-driven, agent fleets)
 
 Starter repository for new software projects built with AI coding agents. Humans own the spec, the checks and the steering; agents write the code.
-Template version 0.4 (2026-12-18): adds `docs/VISION.md`, `docs/ROADMAP.md` and the `doc-writer` agent (v0.3 added `docs/ARCHITECTURE.md`). Built for Claude Code; `AGENTS.md` also works with Codex, Cursor, Gemini CLI and others.
+Template version 0.5 (2026-12-18): explicit repo layout (`src/`, `tests/`, enforced by `check.sh`). v0.4 added vision, roadmap and `doc-writer`; v0.3 added `docs/ARCHITECTURE.md`. Built for Claude Code; `AGENTS.md` also works with Codex, Cursor, Gemini CLI and others.
 
 > After setup, replace this README with your project's own README.
 
 ## Start a new project (~30 minutes)
 1. **Create the repo:** click **Use this template** on GitHub (or `gh repo create my-project --private --template aschollwoeck/ai-project-template`), then clone it.
 2. **Write the why:** your initial idea, users, goals (`G-01`…) and non-goals in [docs/VISION.md](docs/VISION.md), and the first features in [docs/ROADMAP.md](docs/ROADMAP.md).
-3. **Fill in the facts:** section 2 of [AGENTS.md](AGENTS.md) (stack, build/test commands), the commented commands in [scripts/check.sh](scripts/check.sh) (incl. `SRC_PATHS` and the API reference step), the choice in [docs/api/README.md](docs/api/README.md), and as much of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) as you already know (external systems, tool stack); the planner completes the rest with the first plan. Run `./scripts/check.sh` once; it must print `GATE: PASS`.
+3. **Fill in the facts:** section 2 of [AGENTS.md](AGENTS.md) (stack, build/test commands), the commented commands in [scripts/check.sh](scripts/check.sh) (incl. the API reference step), the *Repo layout* in `docs/ARCHITECTURE.md` if your stack doesn't use `src/` + `tests/`, the choice in [docs/api/README.md](docs/api/README.md), and as much of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) as you already know (external systems, tool stack); the planner completes the rest with the first plan. Run `./scripts/check.sh` once; it must print `GATE: PASS`.
 4. **Create the holdout store:** move [setup/holdout-scenarios/](setup/holdout-scenarios/README.md) OUT of this repo, to a separate private repo or a sibling folder named `<project>-scenarios`. Set `HOLDOUT_DIR` for the scenario-judge. Builders must never see scenarios.
 5. **Project instructions:** paste [setup/PROJECT_INSTRUCTIONS.md](setup/PROJECT_INSTRUCTIONS.md) into the claude.ai project's instructions and fill in the `<...>` placeholders.
 6. **Clean up:** delete the `setup/` folder and replace this README. Commit.
@@ -25,6 +25,8 @@ scripts/check.sh         ← definition-of-done gate (fill in your commands)
 scripts/new-feature.sh   ← creates specs/<feature>/ from templates
 scripts/roadmap.sh       ← roadmap with live status from specs and tasks
 scripts/worktree.sh      ← worktree per task for tools without built-in isolation
+src/                     ← product code (default; binding list in docs/ARCHITECTURE.md "Repo layout")
+tests/                   ← unit / integration / e2e tests, tests/fakes/ for test doubles
 CHANGELOG.md             ← user-facing changes (Keep a Changelog)
 docs/VISION.md           ← product why: problem, users, goals G-xx, non-goals, initial idea
 docs/ROADMAP.md          ← Now / Next / Later, milestones; live status via scripts/roadmap.sh
@@ -61,7 +63,7 @@ setup/                   ← one-time setup material; remove after step 6
 ## Open assumptions
 - Claude Code is the main agent tool, GitHub the host. Models: opus for spec/plan/verify/judge, sonnet for workers and doc-writer (change `model:` in the agent files).
 - The human approves specs and plans and merges to `main`. Workers never push.
-- Product code lives in `src/`, `lib/` or `app/`. The API reference is generated, not hand-written.
+- Default layout: product code in `src/`, tests in `tests/`. Change it in `docs/ARCHITECTURE.md` (*Repo layout*); `check.sh` reads it from there. The API reference is generated, not hand-written.
 - No CI workflow is included yet; `check.sh` is stack-agnostic with placeholders.
 
 ## Maintaining the template

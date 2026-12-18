@@ -26,6 +26,20 @@
 |---|---|---|---|
 | <name> | <one sentence> | `<path>` | <components / external systems> |
 
+## 2a. Repo layout
+> `scripts/check.sh` reads the three lines below. Paths are relative to the repo root, space-separated, each ending in `/`.
+> Every top-level folder in the repo must appear here. A new top-level folder needs an approved plan that changes this section.
+
+- Code paths: `src/`
+- Test paths: `tests/`
+- Other paths: `docs/` `specs/` `scripts/` `.claude/` `.github/` `setup/`
+
+| Path | Contents | Convention |
+|---|---|---|
+| `src/` | product code | <e.g. `src/<package>/` per component from section 2> |
+| `tests/` | unit / integration / e2e tests, `tests/fakes/` for test doubles | <e.g. mirrors `src/`> |
+| `docs/`, `specs/`, `scripts/` | documentation, specs, gate and helper scripts | fixed by the template |
+
 ## 3. Tool stack
 | Area | Choice | Version | Why (or decision id) |
 |---|---|---|---|

@@ -22,6 +22,9 @@ Do not patch code to make behaviour diverge from what the spec says.
 
 ## 3. Where things live
 
+**Repo layout:** product code goes in `src/`, tests in `tests/` (defaults). The binding list is *Repo layout* in `docs/ARCHITECTURE.md`; `scripts/check.sh` fails on any top-level folder not listed there.
+
+
 | Path | What | Who writes it |
 |---|---|---|
 | `docs/VISION.md` | Product WHY: problem, users, goals `G-xx`, non-goals, initial idea. Every spec traces to a goal. | Human only (agents propose) |
@@ -35,6 +38,8 @@ Do not patch code to make behaviour diverge from what the spec says.
 | `docs/DECISIONS.md` | Architecture decision records (short). | `planner`, human |
 | `docs/user/` | End-user guide, one page per task/feature, each names its spec. | `doc-writer` (docs task per feature), human reviews |
 | `docs/api/` | API reference, generated from the contract/source where possible. | Generated; `worker` for hand-written parts |
+| `src/` | Product code (code paths per `docs/ARCHITECTURE.md`). | `worker` |
+| `tests/` | Unit, integration, e2e tests; `tests/fakes/` for test doubles. | `worker` |
 | `CHANGELOG.md` | User-visible changes under *Unreleased*. | `worker`, human cuts releases |
 | `scripts/check.sh` | Machine-checkable definition of done. | Human (agents may propose changes) |
 | holdout scenarios | **Not in this repo.** Stored outside, run only by `scenario-judge`. | Human |
@@ -65,7 +70,7 @@ vision ──► roadmap ──► spec.md ──► plan.md ──► tasks.md 
 - **Never look for holdout scenarios.** Do not search outside the repo for them or try to infer them.
 - **Small commits, clear messages.** `<type>(<feature>): <what>` with the task id, e.g. `feat(login): T03 add lockout counter`.
 - **Docs ship with the code.** A user-visible change is not done until its `CHANGELOG.md` entry, user-docs page and API reference are updated in the same branch, as listed in the task's *Docs* field. Write user docs for users: tasks and outcomes, no internals.
-- **Fit the architecture.** Do not add components, external systems, dependencies or tools that `docs/ARCHITECTURE.md` and the approved plan do not name. If you need one, stop and report; it needs a plan change and a decision record.
+- **Fit the architecture.** Put code only in the code paths and tests only in the test paths of `docs/ARCHITECTURE.md`. Do not add top-level folders, components, external systems, dependencies or tools that `docs/ARCHITECTURE.md` and the approved plan do not name. If you need one, stop and report; it needs a plan change and a decision record.
 - **Leave a trail.** Append to `docs/PROGRESS.md` at the end of every task: done / blocked / learned.
 - **No secrets** in code, specs, logs or commits.
 - **Do not push, deploy, or touch production** unless the human explicitly asks.

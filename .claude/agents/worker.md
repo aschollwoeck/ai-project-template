@@ -17,6 +17,7 @@ You implement one task. Nothing more.
 
 ## Do
 - Write the tests for the acceptance criteria first, see them fail, then implement.
+- Put code in the code paths and tests in the test paths of `docs/ARCHITECTURE.md` (*Repo layout*; default `src/`, `tests/`).
 - Touch only the files the task owns. Need another file? Stop and report which and why.
 - Follow interfaces in `plan.md` exactly. If an interface is wrong or missing, stop and report; do not invent one.
 - Commit in small steps: `<type>(<feature>): <task-id> <what>`.

@@ -58,9 +58,21 @@ if git rev-parse --verify -q main >/dev/null; then
   fi
 fi
 
+step "repo layout"
+# Folders come from the "Repo layout" section of docs/ARCHITECTURE.md (defaults: src/ for code, tests/ for tests).
+layout_paths() { grep -m1 -E "^- $1:" docs/ARCHITECTURE.md 2>/dev/null | grep -oE '`[^`]+/`' | tr -d '`' | sed 's#/$##' || true; }
+CODE_PATHS=($(layout_paths 'Code paths'))
+TEST_PATHS=($(layout_paths 'Test paths'))
+OTHER_PATHS=($(layout_paths 'Other paths'))
+[ ${#CODE_PATHS[@]} -gt 0 ] || { echo "docs/ARCHITECTURE.md: no '- Code paths:' line in Repo layout"; fail=1; CODE_PATHS=(src); }
+allowed_top=$(printf '%s\n' "${CODE_PATHS[@]}" "${TEST_PATHS[@]}" "${OTHER_PATHS[@]}" | cut -d/ -f1 | sort -u)
+for p in "${CODE_PATHS[@]}" "${TEST_PATHS[@]}"; do [ -d "$p" ] || { echo "Layout path $p/ does not exist"; fail=1; }; done
+for top in $(git ls-files --cached --others --exclude-standard 2>/dev/null | grep / | cut -d/ -f1 | sort -u); do
+  printf '%s\n' "$allowed_top" | grep -qx "$top" || { echo "Top-level folder $top/ is not in the Repo layout of docs/ARCHITECTURE.md (code belongs in: ${CODE_PATHS[*]})"; fail=1; }
+done
+
 step "docs in step with code"
-# ASSUMPTION: product code lives in these paths. Adjust per project.
-SRC_PATHS=(src lib app)
+SRC_PATHS=("${CODE_PATHS[@]}")
 if git rev-parse --verify -q main >/dev/null && [ "$(git rev-parse HEAD)" != "$(git rev-parse main)" ]; then
   changed=$(git diff --name-only main...HEAD)
   src_changed=$(printf '%s\n' "$changed" | grep -E "^($(IFS='|'; echo "${SRC_PATHS[*]}"))/" || true)
