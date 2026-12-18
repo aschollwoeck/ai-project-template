@@ -63,6 +63,31 @@ done < <(find docs specs -name '*.md' -not -path '*/_templates/*' 2>/dev/null; l
 if grep -q BROKEN_LINK /tmp/check_links.$$; then sed 's/^BROKEN_LINK /Broken link: /' /tmp/check_links.$$; fail=1; fi
 rm -f /tmp/check_links.$$
 
+step "architecture overview in step"
+if [ ! -f docs/ARCHITECTURE.md ]; then echo "docs/ARCHITECTURE.md is missing"; fail=1; fi
+# every approved plan declares its architecture impact; plans with changes must be listed in the overview
+for p in specs/*/plan.md; do
+  [ -e "$p" ] || continue
+  grep -q '^- Status: approved' "$p" || continue
+  feature=$(basename "$(dirname "$p")")
+  impact=$(grep -m1 -E '^- Impact:' "$p" | sed -E 's/^- Impact:[[:space:]]*//; s/[[:space:]]*<!--.*//; s/[[:space:]]+$//' || true)
+  case "$impact" in
+    none) ;;
+    changes) grep -q "specs/$feature" docs/ARCHITECTURE.md 2>/dev/null \
+               || { echo "$p: architecture impact 'changes' but specs/$feature is not in docs/ARCHITECTURE.md change history"; fail=1; } ;;
+    *) echo "$p: '- Impact:' line must be exactly 'none' or 'changes' (found: '${impact}')"; fail=1 ;;
+  esac
+done
+# ASSUMPTION: these files signal a tool-stack change. Adjust per project.
+MANIFESTS='(^|/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj|Gemfile|composer\.json|Dockerfile|docker-compose[^/]*\.ya?ml)$'
+if git rev-parse --verify -q main >/dev/null && [ "$(git rev-parse HEAD)" != "$(git rev-parse main)" ]; then
+  changed=$(git diff --name-only main...HEAD)
+  if printf '%s\n' "$changed" | grep -qE "$MANIFESTS" && ! printf '%s\n' "$changed" | grep -qx 'docs/ARCHITECTURE.md' \
+     && ! git log main..HEAD --format=%B | grep -qi 'architecture: none'; then
+    echo "Dependency/build manifest changed but docs/ARCHITECTURE.md not updated. Update the tool stack, or put 'architecture: none' in a commit message (e.g. a patch version bump)."; fail=1
+  fi
+fi
+
 step "api reference up to date"
 # Regenerate and fail if anything changed, e.g.:
 # npm run docs:api && git diff --exit-code -- docs/api/

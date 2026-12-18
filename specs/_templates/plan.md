@@ -16,6 +16,10 @@
 <component> --(call/contract)--> <component>
 ```
 
+## 2a. Architecture impact
+- Impact: none | changes   <!-- scripts/check.sh reads this line -->
+- <if changes: what changes in `docs/ARCHITECTURE.md` (component, external system, contract, tool/dependency, cross-cutting concern) and why; decision id D-xxx>
+
 ## 3. Interfaces and contracts
 > Exact. Signatures, endpoints, payloads, schemas, error types.
 
@@ -46,6 +50,7 @@
 | `docs/user/<page>.md` | new / update | T0x |
 | API reference (`docs/api/…`) | regenerate / update contract | T0x |
 | `CHANGELOG.md` Unreleased | entry per user-visible change | each owning task |
+| `docs/ARCHITECTURE.md` | already updated with this plan / none | – |
 
 ## 7. Risks and mitigations
 | Risk | Likelihood | Mitigation |

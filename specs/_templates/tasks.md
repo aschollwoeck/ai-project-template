@@ -2,6 +2,7 @@
 
 - Plan: `plan.md` (approved <date>)
 - Rule: tasks in the same wave MUST NOT share any file in "Owns". Shared files belong to foundation tasks.
+- Architecture: tasks may not add dependencies, external systems or components beyond the plan's *Architecture impact* (see `docs/ARCHITECTURE.md`).
 - Exception: `CHANGELOG.md` may be appended by every task (add lines under Unreleased only; conflicts are trivial).
 
 ## Waves

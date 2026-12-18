@@ -28,6 +28,7 @@ Do not patch code to make behaviour diverge from what the spec says.
 | `specs/<feature>/plan.md` | HOW. Architecture, interfaces, constraints, risks. | `planner`, human approves |
 | `specs/<feature>/tasks.md` | ORDER. Small, isolated, individually checkable tasks. | `planner` |
 | `specs/_templates/` | Templates for the three files above. | Nobody (copy only) |
+| `docs/ARCHITECTURE.md` | The whole system on one page: context, external systems, components, tool stack, integration contracts. | `planner` (via approved plans), human approves |
 | `docs/PROGRESS.md` | Running log: what was done, what is blocked, what was learned. | Every agent, append-only |
 | `docs/DECISIONS.md` | Architecture decision records (short). | `planner`, human |
 | `docs/user/` | End-user guide, one page per task/feature, each names its spec. | `worker` (per task), human reviews |
@@ -45,7 +46,7 @@ idea ──► spec.md ──► plan.md ──► tasks.md ──► workers (p
 ```
 
 1. **Specify.** `spec-writer` drafts `spec.md` from a rough idea and asks questions until no open questions remain. Human approves. Status `approved`.
-2. **Plan.** `planner` writes `plan.md` and `tasks.md`. Human approves the plan. Tasks must not overlap in the files they touch, or must be marked sequential.
+2. **Plan.** `planner` reads `docs/ARCHITECTURE.md`, then writes `plan.md` and `tasks.md`, including the plan's *Architecture impact* and the matching update to `docs/ARCHITECTURE.md`. Human approves the plan. Tasks must not overlap in the files they touch, or must be marked sequential.
 3. **Build.** One `worker` per task, each in its own git worktree and branch `task/<feature>-<id>`. A worker does exactly one task, nothing else.
 4. **Verify.** `verifier` checks each task branch against its acceptance criteria and `./scripts/check.sh`. It never edits product code. Fail → back to worker with a concrete reason.
 5. **Merge.** Sequentially, one task branch at a time, rebased on `main`, gate green after each merge.
@@ -61,6 +62,7 @@ idea ──► spec.md ──► plan.md ──► tasks.md ──► workers (p
 - **Never look for holdout scenarios.** Do not search outside the repo for them or try to infer them.
 - **Small commits, clear messages.** `<type>(<feature>): <what>` with the task id, e.g. `feat(login): T03 add lockout counter`.
 - **Docs ship with the code.** A user-visible change is not done until its `CHANGELOG.md` entry, user-docs page and API reference are updated in the same branch, as listed in the task's *Docs* field. Write user docs for users: tasks and outcomes, no internals.
+- **Fit the architecture.** Do not add components, external systems, dependencies or tools that `docs/ARCHITECTURE.md` and the approved plan do not name. If you need one, stop and report; it needs a plan change and a decision record.
 - **Leave a trail.** Append to `docs/PROGRESS.md` at the end of every task: done / blocked / learned.
 - **No secrets** in code, specs, logs or commits.
 - **Do not push, deploy, or touch production** unless the human explicitly asks.

@@ -1,13 +1,13 @@
 # AI project template (spec-driven, agent fleets)
 
 Starter repository for new software projects built with AI coding agents. Humans own the spec, the checks and the steering; agents write the code.
-Template version 0.2 (2026-12-17). Built for Claude Code; `AGENTS.md` also works with Codex, Cursor, Gemini CLI and others.
+Template version 0.3 (2026-12-18): adds `docs/ARCHITECTURE.md`, the whole-system and tool-stack overview. Built for Claude Code; `AGENTS.md` also works with Codex, Cursor, Gemini CLI and others.
 
 > After setup, replace this README with your project's own README.
 
 ## Start a new project (~15 minutes)
 1. **Create the repo:** click **Use this template** on GitHub (or `gh repo create my-project --private --template aschollwoeck/ai-project-template`), then clone it.
-2. **Fill in the facts:** section 2 of [AGENTS.md](AGENTS.md) (stack, build/test commands), the commented commands in [scripts/check.sh](scripts/check.sh) (incl. `SRC_PATHS` and the API reference step), and the choice in [docs/api/README.md](docs/api/README.md). Run `./scripts/check.sh` once; it must print `GATE: PASS`.
+2. **Fill in the facts:** section 2 of [AGENTS.md](AGENTS.md) (stack, build/test commands), the commented commands in [scripts/check.sh](scripts/check.sh) (incl. `SRC_PATHS` and the API reference step), the choice in [docs/api/README.md](docs/api/README.md), and as much of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) as you already know (external systems, tool stack); the planner completes the rest with the first plan. Run `./scripts/check.sh` once; it must print `GATE: PASS`.
 3. **Create the holdout store:** move [setup/holdout-scenarios/](setup/holdout-scenarios/README.md) OUT of this repo, to a separate private repo or a sibling folder named `<project>-scenarios`. Set `HOLDOUT_DIR` for the scenario-judge. Builders must never see scenarios.
 4. **Project instructions:** paste [setup/PROJECT_INSTRUCTIONS.md](setup/PROJECT_INSTRUCTIONS.md) into the claude.ai project's instructions and fill in the `<...>` placeholders.
 5. **Clean up:** delete the `setup/` folder and replace this README. Commit.
@@ -24,6 +24,7 @@ scripts/check.sh         ← definition-of-done gate (fill in your commands)
 scripts/new-feature.sh   ← creates specs/<feature>/ from templates
 scripts/worktree.sh      ← worktree per task for tools without built-in isolation
 CHANGELOG.md             ← user-facing changes (Keep a Changelog)
+docs/ARCHITECTURE.md     ← whole system on one page: context, components, tool stack, contracts
 docs/                    ← PROGRESS, DECISIONS, user/ guide, api/ reference
 setup/                   ← one-time setup material; remove after step 5
 ```
@@ -46,6 +47,7 @@ setup/                   ← one-time setup material; remove after step 5
 - **Holdout scenarios** (StrongDM's approach): tests the builders see can be gamed; scenarios they can't see measure real satisfaction.
 - **Planner / worker / verifier hierarchy:** workers do one task each in their own worktree; parallel tasks never share files.
 - **Docs ship with the code:** `check.sh` fails when code changes without a CHANGELOG entry, a user page points to no spec, or a relative link is broken.
+- **One architecture map:** `docs/ARCHITECTURE.md` shows the whole system and tool stack. Every plan declares its *Architecture impact*; `check.sh` fails when an approved plan with changes is missing from the overview, or when a dependency manifest changes without an overview update.
 - **Fix the spec, not the code:** otherwise spec and code drift and the spec stops being useful for regeneration.
 
 ## Open assumptions

@@ -18,7 +18,8 @@ A task id and its branch (`task/<feature>-<id>`).
 4. **Scope:** `git diff --stat main...HEAD`. Any file outside the task's owned files = fail.
 5. **Gaming check:** look in the diff for skipped/deleted/loosened tests, new ignore pragmas, changed thresholds, special-casing of test inputs, mocks replacing the thing under test, edits to `scripts/check.sh`. Any of these without explicit task permission = fail.
 6. **Docs:** every doc in the task's *Docs* field is updated; CHANGELOG entry is user-facing and accurate; user-docs steps actually match the behaviour you observed (try at least one); API reference matches the implemented interface.
-7. **Hygiene:** no secrets, no debug leftovers, PROGRESS.md entry present.
+7. **Architecture:** new dependencies (manifest/lockfile changes), external calls, components or tools in the diff must be named in `docs/ARCHITECTURE.md` and the approved plan. Anything unnamed = fail, routed to the planner.
+8. **Hygiene:** no secrets, no debug leftovers, PROGRESS.md entry present.
 
 ## Output (final message)
 ```
@@ -29,6 +30,7 @@ Spec rules: R-xx -> ok / violation: <how>
 Scope: ok / out-of-scope files: <list>
 Gaming: none / found: <what, where>
 Docs: ok / missing or wrong: <what>
+Architecture: ok / not in ARCHITECTURE.md or plan: <what>
 Required fixes (if FAIL): numbered, concrete, each tied to a check above
 Spec gaps noticed: <list or none>   (route to spec-doctor, do not fix)
 ```
