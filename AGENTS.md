@@ -24,6 +24,8 @@ Do not patch code to make behaviour diverge from what the spec says.
 
 | Path | What | Who writes it |
 |---|---|---|
+| `docs/VISION.md` | Product WHY: problem, users, goals `G-xx`, non-goals, initial idea. Every spec traces to a goal. | Human only (agents propose) |
+| `docs/ROADMAP.md` | Order of features: Now / Next / Later, milestones. Live status via `./scripts/roadmap.sh`. | Human; `spec-writer` adds rows |
 | `specs/<feature>/spec.md` | WHAT and WHY. Behaviour, rules, edge cases, out of scope. No technology. | Human + `spec-writer` |
 | `specs/<feature>/plan.md` | HOW. Architecture, interfaces, constraints, risks. | `planner`, human approves |
 | `specs/<feature>/tasks.md` | ORDER. Small, isolated, individually checkable tasks. | `planner` |
@@ -31,7 +33,7 @@ Do not patch code to make behaviour diverge from what the spec says.
 | `docs/ARCHITECTURE.md` | The whole system on one page: context, external systems, components, tool stack, integration contracts. | `planner` (via approved plans), human approves |
 | `docs/PROGRESS.md` | Running log: what was done, what is blocked, what was learned. | Every agent, append-only |
 | `docs/DECISIONS.md` | Architecture decision records (short). | `planner`, human |
-| `docs/user/` | End-user guide, one page per task/feature, each names its spec. | `worker` (per task), human reviews |
+| `docs/user/` | End-user guide, one page per task/feature, each names its spec. | `doc-writer` (docs task per feature), human reviews |
 | `docs/api/` | API reference, generated from the contract/source where possible. | Generated; `worker` for hand-written parts |
 | `CHANGELOG.md` | User-visible changes under *Unreleased*. | `worker`, human cuts releases |
 | `scripts/check.sh` | Machine-checkable definition of done. | Human (agents may propose changes) |
@@ -40,14 +42,15 @@ Do not patch code to make behaviour diverge from what the spec says.
 ## 4. Workflow
 
 ```
-idea ──► spec.md ──► plan.md ──► tasks.md ──► workers (parallel, worktrees) ──► verifier ──► merge ──► scenario-judge
-           ▲  human gate   ▲ human gate                                         │                      │
+vision ──► roadmap ──► spec.md ──► plan.md ──► tasks.md ──► workers (parallel, worktrees) ──► verifier ──► merge ──► scenario-judge
+                           ▲  human gate   ▲ human gate                                         │                      │
            └────────────────────────── fix the spec, not the code ◄─────────────┴──────────────────────┘
 ```
 
-1. **Specify.** `spec-writer` drafts `spec.md` from a rough idea and asks questions until no open questions remain. Human approves. Status `approved`.
+0. **Frame.** The human keeps `docs/VISION.md` (why, goals `G-xx`) and `docs/ROADMAP.md` (what next). Work starts from a roadmap row.
+1. **Specify.** `spec-writer` drafts `spec.md` from a roadmap item, traced to vision goals, and asks questions until no open questions remain. Human approves. Status `approved`.
 2. **Plan.** `planner` reads `docs/ARCHITECTURE.md`, then writes `plan.md` and `tasks.md`, including the plan's *Architecture impact* and the matching update to `docs/ARCHITECTURE.md`. Human approves the plan. Tasks must not overlap in the files they touch, or must be marked sequential.
-3. **Build.** One `worker` per task, each in its own git worktree and branch `task/<feature>-<id>`. A worker does exactly one task, nothing else.
+3. **Build.** One `worker` per task (the feature's docs task goes to `doc-writer`), each in its own git worktree and branch `task/<feature>-<id>`. A worker does exactly one task, nothing else.
 4. **Verify.** `verifier` checks each task branch against its acceptance criteria and `./scripts/check.sh`. It never edits product code. Fail → back to worker with a concrete reason.
 5. **Merge.** Sequentially, one task branch at a time, rebased on `main`, gate green after each merge.
 6. **Validate.** `scenario-judge` runs the holdout scenarios against the merged build and reports pass/fail per scenario, without revealing scenario content to builders.
@@ -73,6 +76,7 @@ idea ──► spec.md ──► plan.md ──► tasks.md ──► workers (p
 |---|---|---|
 | `spec-writer` | Turns ideas into a precise spec, asks questions | Chooses technology, writes code |
 | `planner` | Plan + task breakdown, dependency graph | Writes product code |
+| `doc-writer` | User docs + changelog from spec and observed behaviour; reviews docs | Edits code or specs |
 | `worker` | Implements exactly one task in a worktree | Changes the spec, touches other tasks' files |
 | `verifier` | Checks a task against criteria + gate | Fixes code (only reports) |
 | `scenario-judge` | Runs holdout scenarios, reports pass/fail | Shows scenario text to builders |

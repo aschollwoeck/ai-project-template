@@ -3,6 +3,7 @@
 - Feature slug: `<feature-slug>`
 - Status: draft | review | approved | superseded
 - Version: v1
+- Vision goals: <G-01, ...>   <!-- ids from docs/VISION.md; scripts/check.sh checks them -->
 - Owner (human): <name>
 - Related: <tickets, other specs>
 

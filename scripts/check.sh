@@ -28,6 +28,29 @@ for f in specs/*/spec.md; do
   fi
 done
 
+step "vision and roadmap"
+for d in docs/VISION.md docs/ROADMAP.md; do [ -f "$d" ] || { echo "$d is missing"; fail=1; }; done
+for f in specs/*/spec.md; do
+  [ -e "$f" ] || continue
+  dir=$(dirname "$f")
+  [ "$dir" = "specs/_templates" ] && continue
+  # every spec folder is on the roadmap
+  grep -qF "$dir/spec.md" docs/ROADMAP.md 2>/dev/null || { echo "$f is not listed in docs/ROADMAP.md"; fail=1; }
+  # specs in review or approved trace to existing, active vision goals
+  grep -qE '^- Status: (review|approved)' "$f" || continue
+  goals=$(grep -m1 -E '^- Vision goals:' "$f" | grep -v '<' | grep -oE 'G-[0-9]+' || true)
+  if [ -z "$goals" ]; then echo "$f: no vision goal (G-xx) in the 'Vision goals:' line"; fail=1; continue; fi
+  for g in $goals; do
+    row=$(grep -E "^\| *$g *\|" docs/VISION.md 2>/dev/null || true)
+    if [ -z "$row" ]; then echo "$f: vision goal $g not found in docs/VISION.md"; fail=1
+    elif printf '%s' "$row" | grep -qi '(retired)'; then echo "$f: vision goal $g is retired"; fail=1; fi
+  done
+done
+# every spec named on the roadmap exists
+for ref in $(grep -oE 'specs/[A-Za-z0-9._-]+/spec\.md' docs/ROADMAP.md 2>/dev/null | sort -u); do
+  [ -e "$ref" ] || { echo "docs/ROADMAP.md names $ref, which does not exist"; fail=1; }
+done
+
 step "no test weakening markers added (vs main)"
 if git rev-parse --verify -q main >/dev/null; then
   if git diff main...HEAD -U0 -- . ':!scripts/check.sh' | grep -E '^\+.*(\.skip\(|@pytest\.mark\.skip|xfail|@ts-ignore|eslint-disable|# noqa|\[Ignore\]|#\[ignore\])' ; then

@@ -24,7 +24,7 @@ You implement one task. Nothing more.
 ## Done means
 - `./scripts/check.sh` exits 0 in your worktree.
 - Each acceptance criterion is demonstrated (test name or command + output).
-- Docs listed in the task are updated in this branch: `CHANGELOG.md` (Unreleased), `docs/user/` page(s), API reference (regenerate if generated).
+- Docs listed in the task's *Docs* field are updated in this branch: `CHANGELOG.md` (Unreleased) and the API reference (regenerate if generated). User-guide pages are normally done by the feature's docs task (`doc-writer`); write them only if your task lists them.
 - A short entry is appended to `docs/PROGRESS.md`: task id, status, what changed, assumptions, anything learned.
 
 ## Report back (final message)

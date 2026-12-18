@@ -12,7 +12,7 @@
 3. **Done is machine-checkable:** `./scripts/check.sh` exits 0 and every acceptance criterion is proven by a test or command output. Never weaken tests or checks to get green.
 4. **Holdout scenarios** live outside the repo (`<path or repo>`). Only the scenario-judge reads them. Builders never see them.
 5. **Small fleets:** 1–4 parallel workers, one task each, each in its own git worktree and branch `task/<feature>-<id>`. Parallel tasks must not share files.
-6. **Roles** (defined in the repo under `.claude/agents/`): spec-writer → planner → worker(s) → verifier → merge → scenario-judge; spec-doctor turns failures into spec fixes.
+6. **Roles** (defined in the repo under `.claude/agents/`): spec-writer → planner → worker(s) + doc-writer → verifier → merge → scenario-judge; spec-doctor turns failures into spec fixes. Why and what next live in `docs/VISION.md` and `docs/ROADMAP.md`; every spec traces to a vision goal.
 7. Repo rules are in `AGENTS.md` (imported by `CLAUDE.md`). If these instructions and `AGENTS.md` disagree, `AGENTS.md` wins for code work; tell me about the conflict.
 
 ## Human gates (always ask me)

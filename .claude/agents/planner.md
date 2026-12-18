@@ -30,6 +30,7 @@ You turn an approved spec into a plan and a set of tasks that independent worker
    - maps to spec rules `R-xx` it implements,
    - has acceptance criteria that are commands or tests, not prose.
    - has a *Docs* field: the user-docs page, API reference part and CHANGELOG entry it must update (from spec section 10a), or "none".
+   - If spec section 10a lists user docs, add a final **docs task** for the `doc-writer` agent (`Agent: doc-writer`) that owns the `docs/user/` pages and depends on the tasks whose behaviour it documents. Worker tasks then list only their CHANGELOG entry and API reference in *Docs*.
 5. Put shared-file work (schema, config, routing, dependency manifests) into early, sequential "foundation" tasks.
 6. Mark which tasks can run in parallel (the "waves").
 7. Every spec rule must be covered by at least one task. Add a coverage table.

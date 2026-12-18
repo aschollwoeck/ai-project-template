@@ -20,6 +20,7 @@
 ---
 
 ### T01 – <short title> (foundation)
+- Agent: worker
 - Status: [ ] todo  [ ] in progress  [ ] done  [ ] verified  [ ] merged
 - Implements: R-xx
 - Depends on: –
@@ -31,6 +32,16 @@
   - [ ] `./scripts/check.sh` exits 0
 - Docs: <docs/user/… page, API contract, CHANGELOG entry – or "none">
 - Notes / assumptions: –
+
+### T0n – User docs (docs task)
+- Agent: doc-writer
+- Status: [ ] todo  [ ] in progress  [ ] done  [ ] verified  [ ] merged
+- Implements: spec 10a
+- Depends on: <tasks whose behaviour it documents>
+- Owns: `docs/user/<page>.md`, `docs/user/README.md`
+- Acceptance criteria:
+  - [ ] every user-visible rule in the spec is covered by a page; steps verified against the built behaviour
+  - [ ] `./scripts/check.sh` exits 0
 
 ### T02 – <short title>
 - Status: [ ] todo  [ ] in progress  [ ] done  [ ] verified  [ ] merged
