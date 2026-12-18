@@ -1,0 +1,58 @@
+# AI project template (spec-driven, agent fleets)
+
+Starter repository for new software projects built with AI coding agents. Humans own the spec, the checks and the steering; agents write the code.
+Template version 0.2 (2026-12-17). Built for Claude Code; `AGENTS.md` also works with Codex, Cursor, Gemini CLI and others.
+
+> After setup, replace this README with your project's own README.
+
+## Start a new project (~15 minutes)
+1. **Create the repo:** click **Use this template** on GitHub (or `gh repo create my-project --private --template aschollwoeck/ai-project-template`), then clone it.
+2. **Fill in the facts:** section 2 of [AGENTS.md](AGENTS.md) (stack, build/test commands), the commented commands in [scripts/check.sh](scripts/check.sh) (incl. `SRC_PATHS` and the API reference step), and the choice in [docs/api/README.md](docs/api/README.md). Run `./scripts/check.sh` once; it must print `GATE: PASS`.
+3. **Create the holdout store:** move [setup/holdout-scenarios/](setup/holdout-scenarios/README.md) OUT of this repo, to a separate private repo or a sibling folder named `<project>-scenarios`. Set `HOLDOUT_DIR` for the scenario-judge. Builders must never see scenarios.
+4. **Project instructions:** paste [setup/PROJECT_INSTRUCTIONS.md](setup/PROJECT_INSTRUCTIONS.md) into the claude.ai project's instructions and fill in the `<...>` placeholders.
+5. **Clean up:** delete the `setup/` folder and replace this README. Commit.
+6. **First feature:** `./scripts/new-feature.sh <slug>`, then "use the spec-writer agent on specs/<slug>". Answer its questions, then approve the spec yourself.
+
+## What's inside
+```
+AGENTS.md                ← canonical rules for every agent
+CLAUDE.md                ← imports AGENTS.md + Claude Code specifics
+.claude/settings.json    ← guard rails (no edits to the gate, no reading holdout/.env, no push)
+.claude/agents/          ← spec-writer, planner, worker, verifier, scenario-judge, spec-doctor
+specs/_templates/        ← spec.md (what/why), plan.md (how), tasks.md (checkable tasks)
+scripts/check.sh         ← definition-of-done gate (fill in your commands)
+scripts/new-feature.sh   ← creates specs/<feature>/ from templates
+scripts/worktree.sh      ← worktree per task for tools without built-in isolation
+CHANGELOG.md             ← user-facing changes (Keep a Changelog)
+docs/                    ← PROGRESS, DECISIONS, user/ guide, api/ reference
+setup/                   ← one-time setup material; remove after step 5
+```
+
+## The loop, as prompts
+| Step | Say to Claude Code |
+|---|---|
+| Spec | "spec-writer: draft specs/<slug>/spec.md from this idea: …" |
+| Approve | Read it, set `Status: approved` |
+| Plan | "planner: plan specs/<slug>" → review, approve |
+| Build | "Run worker agents in parallel for T02, T03, T04 of specs/<slug>" |
+| Verify | "verifier: check task/<slug>-T02" (repeat per task) |
+| Merge | Merge passing branches one at a time, gate green after each |
+| Validate | "scenario-judge: run holdout scenarios on main" (from a session started in the scenarios folder) |
+| Learn | "spec-doctor: here is the failure …" → approve spec change → re-plan → rebuild |
+
+## Design choices
+- **Three layers** (spec/plan/tasks), from GitHub Spec Kit: keeps "what" stable while "how" changes.
+- **Executable definition of done:** `scripts/check.sh` decides acceptance, not the agent's opinion.
+- **Holdout scenarios** (StrongDM's approach): tests the builders see can be gamed; scenarios they can't see measure real satisfaction.
+- **Planner / worker / verifier hierarchy:** workers do one task each in their own worktree; parallel tasks never share files.
+- **Docs ship with the code:** `check.sh` fails when code changes without a CHANGELOG entry, a user page points to no spec, or a relative link is broken.
+- **Fix the spec, not the code:** otherwise spec and code drift and the spec stops being useful for regeneration.
+
+## Open assumptions
+- Claude Code is the main agent tool, GitHub the host. Models: opus for spec/plan/verify/judge, sonnet for workers (change `model:` in the agent files).
+- The human approves specs and plans and merges to `main`. Workers never push.
+- Product code lives in `src/`, `lib/` or `app/`. The API reference is generated, not hand-written.
+- No CI workflow is included yet; `check.sh` is stack-agnostic with placeholders.
+
+## Maintaining the template
+When a real project teaches you something (a better agent prompt, a new check), copy it back here and bump the version line above.

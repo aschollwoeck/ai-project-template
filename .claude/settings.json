@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(./scripts/check.sh)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(../*-scenarios/**)",
+      "Bash(git push:*)"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Definition-of-done gate. Exit 0 = done. Agents must not edit this file unless their task says so.
+# ASSUMPTION: fill in the real commands for your stack; examples are commented out.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n== %s ==\n' "$1"; }
+
+step "format check"
+# npm run format:check        | ruff format --check .      | dotnet format --verify-no-changes
+
+step "lint"
+# npm run lint                | ruff check .               | cargo clippy -- -D warnings
+
+step "typecheck"
+# npx tsc --noEmit            | mypy .                     |
+
+step "unit + integration tests"
+# npm test -- --ci            | pytest -q                  | cargo test | dotnet test
+
+step "spec hygiene"
+# every approved spec must have no open questions left
+fail=0
+for f in specs/*/spec.md; do
+  [ -e "$f" ] || continue
+  if grep -q '^- Status: approved' "$f" && awk '/^## 12. Open questions/{s=1;next} /^## /{s=0} s && /^[0-9]+\./' "$f" | grep -q .; then
+    echo "Open questions left in approved spec: $f"; fail=1
+  fi
+done
+
+step "no test weakening markers added (vs main)"
+if git rev-parse --verify -q main >/dev/null; then
+  if git diff main...HEAD -U0 -- . ':!scripts/check.sh' | grep -E '^\+.*(\.skip\(|@pytest\.mark\.skip|xfail|@ts-ignore|eslint-disable|# noqa|\[Ignore\]|#\[ignore\])' ; then
+    echo "Test-weakening markers added. Justify in the task or remove."; fail=1
+  fi
+fi
+
+step "docs in step with code"
+# ASSUMPTION: product code lives in these paths. Adjust per project.
+SRC_PATHS=(src lib app)
+if git rev-parse --verify -q main >/dev/null && [ "$(git rev-parse HEAD)" != "$(git rev-parse main)" ]; then
+  changed=$(git diff --name-only main...HEAD)
+  src_changed=$(printf '%s\n' "$changed" | grep -E "^($(IFS='|'; echo "${SRC_PATHS[*]}"))/" || true)
+  if [ -n "$src_changed" ] && ! printf '%s\n' "$changed" | grep -qx 'CHANGELOG.md' \
+     && ! git log main..HEAD --format=%B | grep -qi 'changelog: none'; then
+    echo "Product code changed but CHANGELOG.md not updated. Add an Unreleased entry, or put 'changelog: none' in a commit message for internal-only changes."; fail=1
+  fi
+fi
+# every user-docs page must point to an existing spec
+for f in docs/user/*.md; do
+  [ -e "$f" ] || continue
+  case "$f" in */README.md|*/_template.md) continue;; esac
+  ref=$(grep -oE 'specs/[A-Za-z0-9._-]+/spec\.md' "$f" | head -1 || true)
+  if [ -z "$ref" ] || [ ! -e "$ref" ]; then echo "$f: missing or broken 'Documents: specs/<feature>/spec.md' line"; fail=1; fi
+done
+# relative links in markdown docs must resolve
+while IFS= read -r md; do
+  dir=$(dirname "$md")
+  grep -oE '\]\([^)#: ]+(#[^)]*)?\)' "$md" | sed -E 's/^\]\(([^)#]+).*/\1/' | grep -v '[<>]' | while IFS= read -r link; do
+    [ -e "$dir/$link" ] || echo "BROKEN_LINK $md -> $link"
+  done
+done < <(find docs specs -name '*.md' -not -path '*/_templates/*' 2>/dev/null; ls *.md 2>/dev/null) > /tmp/check_links.$$ || true
+if grep -q BROKEN_LINK /tmp/check_links.$$; then sed 's/^BROKEN_LINK /Broken link: /' /tmp/check_links.$$; fail=1; fi
+rm -f /tmp/check_links.$$
+
+step "api reference up to date"
+# Regenerate and fail if anything changed, e.g.:
+# npm run docs:api && git diff --exit-code -- docs/api/
+# python -m pdoc -o docs/api mypkg && git diff --exit-code -- docs/api/
+
+[ "$fail" -eq 0 ] && echo -e "\nGATE: PASS" || { echo -e "\nGATE: FAIL"; exit 1; }
